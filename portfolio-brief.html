@@ -149,6 +149,18 @@ button.primary,.btn.primary{color:light-dark(#ffffff,#1b1029)!important}
 </div>
 
 <section class="wrap" style="padding-block:8px 40px">
+  <h2 id="pics" class="sech" style="font-size:28px;margin:0 0 6px">Add your pictures</h2>
+  <p class="hint">The brief is text only, so your photo and screenshots don't travel with it. You add them yourself in your AI tool, in the same chat.</p>
+  <ol style="max-width:72ch;padding-left:22px;margin:10px 0 0;display:grid;gap:8px">
+    <li><b>Prepare them.</b> Crop each screenshot to what matters, blur any client or private information, and give each file a clear name, for example <code>case1-before.png</code>. Use the same names in the brief (Samples to show, and Photo).</li>
+    <li><b>Paste the brief first,</b> as your first message.</li>
+    <li><b>Then attach the images</b> with the paperclip or + button, or drag them into the chat. Add one line, such as: “Here are the images listed in my brief. Use each one where its file name appears.”</li>
+    <li><b>Check the result.</b> If a picture is in the wrong place, say which file goes where. Anything missing shows as a placeholder, so you can add it later.</li>
+  </ol>
+  <p class="note" style="margin-top:10px">How each tool handles images: <a href="https://docs.lovable.dev/tips-tricks/using-images" target="_blank" rel="noopener">Lovable</a>, <a href="https://help.figma.com/hc/en-us/articles/31304529835671" target="_blank" rel="noopener">Figma Make</a>. In Claude and ChatGPT, attach them with the + button.</p>
+</section>
+
+<section class="wrap" style="padding-block:8px 40px">
   <h2 id="after" class="sech" style="font-size:28px;margin:0 0 6px">After the first version</h2>
   <p class="hint">Paste these into the same AI chat to improve your site.</p>
   <ul class="iter" id="iter"></ul>
@@ -205,7 +217,7 @@ const PARTS=[
   ['testimonials','Testimonials (1 to 3)','area','"Quote" (Name, role, company)'],
   ['wilditems','Wild card items','area','Talks, articles, newsletter, courses taught, hackathons, open-source contributions, side projects'],
   ['certs','Certifications and education','text','CPTC, tcworld certificate, UX writing course, degree'],
-  ['photo','Photo','text','File name, or "use a placeholder"']]}];
+  ['photo','Photo','text','File name, e.g. first-last.jpg, or "use a placeholder". You attach the image in your AI tool.']]}];
 const CSF=[
  ['title','Short title','text','Rebuilding the payments API docs'],
  ['type','Type of work','text','API reference / getting-started guide / release notes / knowledge base / UX microcopy / style guide...'],
@@ -283,7 +295,7 @@ const F=x=>val(x)||'[to fill]';
 function partState(p){if(p.cs){const filled=S.cs.filter(c=>CORE_CS.every(k=>val(c[k]))).length;const any=S.cs.some(c=>CSF.some(f=>val(c[f[0]])));return filled>=2?'done':any?'part':''}
  const n=p.f.filter(f=>val(S.v[f[0]])).length;return n===p.f.length?'done':n?'part':''}
 function toMd(opts={}){const v=S.v,L=[];
- L.push(`# Portfolio site brief${val(v.name)?': '+val(v.name):''}`,'','Use only the content below to build my portfolio website. Follow the build instructions in Part 7.','');
+ L.push(`# Portfolio site brief${val(v.name)?': '+val(v.name):''}`,'','Use only the content below to build my portfolio website. Follow the build instructions in Part 7.','','Images: I will attach my photo and screenshots in this chat, after this brief. Place each one where its file name appears below. Until an image is attached, show a clearly marked placeholder.','');
  L.push('## PART 1: Who I am','',`- **Name:** ${F(v.name)}`,`- **Role I want to be hired for:** ${F(v.role)}`,`- **Specialty / domain:** ${F(v.domain)}`,`- **Value statement:** ${F(v.value)}`,`- **Location and work mode:** ${F(v.location)}`,`- **Languages:** ${F(v.languages)}`,`- **Availability:** ${F(v.availability)}`,'');
  L.push('## PART 2: Who will read my site','',`- **Primary audience:** ${F(v.audience)}`,`- **Secondary audience:** ${F(v.audience2)}`,`- **What they need to find out in 30 seconds:** ${F(v.need30)}`,`- **What I want them to do:** ${F(v.cta)}`,'');
  L.push('## PART 3: Positioning and voice','',`- **3 words that describe how I work:** ${F(v.words3)}`,`- **Tone of the site:** ${F(v.tone)}`,`- **Top skills:** ${F(v.skills)}`,`- **Tools:** ${F(v.tools)}`,`- **What makes me different:** ${F(v.wildcard)}`,'');
@@ -305,7 +317,7 @@ function update(){const md=toMd();
 $('iter').innerHTML=ITER.map((t,i)=>`<li><span>${esc(t)}</span><button type="button" data-it="${i}">Copy</button></li>`).join('');
 const copy=async(text,msg)=>{try{await navigator.clipboard.writeText(text);toast(msg)}catch(e){toast('Copy did not work here. Select the text by hand.')}};
 $('iter').addEventListener('click',e=>{const b=e.target.closest('[data-it]');if(b)copy(ITER[+b.dataset.it],'Prompt copied.')});
-$('copyBtn').onclick=()=>copy(toMd(),'Brief copied. Paste it into your AI site builder.');
+$('copyBtn').onclick=()=>copy(toMd(),'Brief copied. Paste it into your AI site builder, then attach your pictures there.');
 
 /* export */
 const dlP=(window.claude&&window.claude.use)?window.claude.use('downloads').catch(()=>null):Promise.resolve(null);
@@ -347,7 +359,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!m.hidden){set(fals
 <script>
 (()=>{const goTo=id=>{const h=document.getElementById(id);if(!h)return;const bar=document.querySelector('.bar');const off=(bar?bar.getBoundingClientRect().height:0)+16;window.scrollTo({top:h.getBoundingClientRect().top+scrollY-off,behavior:'smooth'});h.setAttribute('tabindex','-1');h.focus({preventScroll:true})};
 const esc2=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const items=(window.__PARTS||[]).map((p,i)=>[`fs-${p.id}`,String(i+1),p.title,p.hint]).concat([['after','+','After the first version','Prompts to improve your site once the AI has built it.'],['tips','+','Tool tips','How to use the brief in Lovable, Figma Make, Claude, ChatGPT and others.']]);
+const items=(window.__PARTS||[]).map((p,i)=>[`fs-${p.id}`,String(i+1),p.title,p.hint]).concat([['pics','+','Add your pictures','Your photo and screenshots go in your AI tool, after the brief.'],['after','+','After the first version','Prompts to improve your site once the AI has built it.'],['tips','+','Tool tips','How to use the brief in Lovable, Figma Make, Claude, ChatGPT and others.']]);
 document.getElementById('toc').innerHTML=items.map(([id,n,ti,d])=>`<li><a href="#${id}" data-go="${id}"><span class="n">${n}</span><span><span class="t">${esc2(ti)}</span><span class="d">${esc2(d)}</span></span></a></li>`).join('');
 document.querySelector('.toc').addEventListener('click',e=>{const a=e.target.closest('a[data-go]');if(!a)return;e.preventDefault();goTo(a.dataset.go)});
 const tt=document.getElementById('toTop');const onS=()=>{tt.hidden=scrollY<700};addEventListener('scroll',onS,{passive:true});onS();
