@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Portfolio Site Brief</title>
+<style>body{margin:0}</style>
+</head>
+<body>
+
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a classroom tool; students fill in a brief and paste it into an AI site builder
+   IDEA a site plan on the drafting table: form on the left, the finished Markdown brief taking shape on the right
+   PICTURE the live Markdown brief itself, large and sticky, with a progress line per part
+   COLOUR white ground, ink, violet #7b16d8 leads (class identity: magenta labels, lime accents, purple gradient), green for complete parts, amber for in progress
+   TYPE Figtree 800 display + Figtree text, JetBrains Mono for the Markdown preview
+   LAYOUT laptop: form column left, sticky preview right; phone: form, then preview, slim sticky action bar */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#130a1f);--ink:light-dark(#1b1029,#efe9f7);--muted:light-dark(#5e5470,#b3a9c4);--line:light-dark(#e3dbee,#33264a);--panel:light-dark(#f6f1fd,#1e1430);--blue:light-dark(#7b16d8,#b88cff);--magenta:light-dark(#d1006a,#ff5fa8);--lime:#d7ff19;--deep:#4b008b;--amber:light-dark(#b37e00,#ffc23d);--green:light-dark(#00804a,#3fd08a);--red:light-dark(#d01f18,#ff6b61)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+header{padding-block:30px 22px;border-bottom:6px solid var(--blue)}
+h1{font-size:clamp(32px,4.6vw,48px);line-height:1.05;letter-spacing:-.02em;font-weight:800;margin:0 0 10px;max-width:20ch}
+.lede{color:var(--muted);margin:0;max-width:72ch}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding-block:10px}
+.bar .mini{font-weight:700;margin-right:auto;white-space:nowrap}
+button,.btn{font:600 15px Figtree,system-ui,sans-serif;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:9px 14px;min-height:44px;cursor:pointer}
+button:hover,.btn:hover{border-color:var(--blue)}
+button.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.file{position:relative;display:inline-flex;align-items:center}
+.file input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:start;padding-block:24px 48px}
+fieldset{border:0;padding:0;margin:0 0 30px}
+legend{font-size:24px;font-weight:800;letter-spacing:-.01em;padding:0;margin-bottom:4px;display:flex;gap:10px;align-items:center}
+legend .dot{width:12px;height:12px;border-radius:50%;background:var(--line);flex:none}
+legend .dot.part{background:var(--amber)}
+legend .dot.done{background:var(--green)}
+.hint{color:var(--muted);margin:0 0 14px;font-size:15px}
+.field{display:grid;gap:5px;margin-bottom:14px}
+label{font-weight:600}
+input[type=text],textarea{font:16px/1.5 Figtree,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:8px;padding:10px 12px;width:100%}
+textarea{resize:vertical;min-height:84px}
+input:focus,textarea:focus,button:focus-visible{outline:3px solid color-mix(in srgb,var(--blue) 45%,transparent);outline-offset:1px;border-color:var(--blue)}
+.cs{border:1.5px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}
+.cs h3{margin:0 0 10px;display:flex;gap:10px;align-items:center;font-size:19px}
+.cs h3 span{margin-right:auto}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.preview{position:sticky;top:76px;background:var(--panel);border-radius:14px;padding:16px;display:grid;gap:10px;max-height:calc(100svh - 96px)}
+.preview .head{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.preview .head b{margin-right:auto;font-size:18px}
+.meter{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+.meter i{height:8px;border-radius:4px;background:light-dark(#ece4f7,#2c2040)}
+.meter i.part{background:var(--amber)}
+.meter i.done{background:var(--green)}
+pre#md{margin:0;overflow:auto;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:14px;font:13.5px/1.55 'JetBrains Mono',ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;min-height:300px}
+pre#md .h{color:var(--blue);font-weight:600}
+pre#md .e{color:var(--red)}
+.note{font-size:14px;color:var(--muted)}
+.iter{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.iter li{display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--panel);border-radius:10px;padding:8px 8px 8px 14px;font-size:15px}
+.iter button{min-height:38px;padding:6px 12px;font-size:14px;flex:none}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.scroll{overflow-x:auto}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-weight:600;max-width:calc(100vw - 32px);z-index:9}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.preview{position:static;max-height:none}pre#md{max-height:70svh}}
+@media(max-width:560px){.pair{grid-template-columns:minmax(0,1fr)}.bar button,.bar .btn{padding:8px 10px;font-size:14px}}
+.exp{position:relative;display:inline-block}
+.exp-menu{position:absolute;top:calc(100% + 6px);right:0;z-index:60;min-width:16em;max-width:min(22em,calc(100vw - 32px));background:var(--bg);border:1.5px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.18);padding:6px;display:grid;gap:4px}
+.exp-menu[hidden]{display:none}
+.exp-menu button{display:grid;gap:2px;text-align:left;width:100%;border:0;background:transparent;border-radius:8px;padding:8px 10px;color:var(--ink);font-size:15px;min-height:0}
+.exp-menu button span{font-size:13px;color:var(--muted);font-weight:400}
+.exp-menu button:hover,.exp-menu button:focus-visible{background:var(--panel)}
+.toc{margin-top:16px;max-width:72ch}
+.toc>b{display:block;margin-bottom:6px}
+.toc ol{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.toc a{display:grid;grid-template-columns:2em minmax(0,1fr);gap:8px;align-items:baseline;color:var(--ink);text-decoration:none;padding:6px 8px;margin-inline:-8px;border-radius:8px}
+.toc a:hover,.toc a:focus-visible{background:var(--panel)}
+.toc .n{font-weight:700;color:var(--blue);text-align:center}
+.toc .t{color:var(--blue);text-decoration:underline;text-underline-offset:3px;font-weight:600}
+.toc .d{display:block;color:var(--muted);font-size:14px;text-decoration:none;font-weight:400}
+.totop{position:fixed;right:16px;bottom:16px;z-index:70;border-radius:999px;padding:10px 16px;box-shadow:0 6px 18px rgba(0,0,0,.2);font-weight:600}
+.totop[hidden]{display:none}
+
+/* link style: coloured, no underline; underline on hover/focus */
+a,.toc .t,.calib summary,.calib summary b,.pd summary,.how summary,.gname,.savebox summary,.savebox summary b{color:var(--blue);text-decoration:none}
+a:hover,a:focus-visible,.toc a:hover .t,.toc a:focus-visible .t,.calib summary:hover,.calib summary:hover b,.pd summary:hover,.how summary:hover,.grp>summary:hover .gname,.savebox summary:hover,.savebox summary:hover b,summary:focus-visible{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+.toc a:hover{background:transparent}
+
+/* class identity: violet headings, magenta labels, lime accent, purple gradient */
+header{position:relative;border-top:8px solid transparent;border-image:linear-gradient(90deg,#4b008b,#7b16d8 50%,#d7ff19) 1}
+h1,h2{color:var(--blue)}
+h2 small{background:var(--lime)!important;color:var(--deep)!important}
+.toc>b{color:var(--magenta);text-transform:uppercase;letter-spacing:.08em;font-size:13px}
+.fill{background:linear-gradient(90deg,#7b16d8,#b33ce0)}
+::selection{background:#d7ff19;color:#1b1029}
+button.primary,.btn.primary{color:light-dark(#ffffff,#1b1029)!important}
+.track{background:light-dark(#ece4f7,#2c2040)!important}
+</style>
+
+<header>
+  <div class="wrap">
+    <h1>Plan your portfolio site, then let AI build it</h1>
+    <p class="lede">Fill in the six parts. The brief on the right writes itself, with build instructions any AI site builder understands: Lovable, Figma Make, Claude, ChatGPT, Bolt, v0, Framer.</p>
+    <nav class="toc" aria-label="Parts on this page"><b>What you'll do</b><ol id="toc"></ol></nav>
+    <details class="savebox" style="background:var(--panel);border-radius:10px;padding:12px 14px;margin-top:14px;font-size:15px;max-width:72ch">
+      <summary style="cursor:pointer"><b>Where is my work saved?</b></summary>
+      <ul style="margin:6px 0 0;padding-left:20px">
+        <li><b>Saved automatically as you type, only in this browser, on this computer.</b> Nothing goes online. Nobody else can see it, not even your teacher.</li>
+        <li><b>It can disappear</b> if you clear your browsing data, use a private window, or switch to another computer or browser.</li>
+        <li><b>To keep it:</b> click <b>Export</b>, then <b>Text file (.md)</b>. The file is saved in your Downloads folder. That file is your backup.</li>
+        <li><b>To continue later:</b> click <b>Open saved work</b> and choose that .md file. Everything comes back as you left it.</li>
+        <li><b>The PDF export</b> is for reading, printing or sharing. It can't be opened back in this app.</li>
+      </ul>
+    </details>
+  </div>
+</header>
+
+<div class="bar">
+  <div class="wrap">
+    <span class="mini" id="mini">0 of 6 parts complete</span>
+    <button class="primary" id="copyBtn" type="button">Copy for my AI builder</button>
+    <div class="exp">
+      <button id="expBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="expMenu">Export <span aria-hidden="true">▾</span></button>
+      <div class="exp-menu" id="expMenu" role="menu" hidden>
+        <button id="mdBtn" type="button" role="menuitem"><b>Text file (.md)</b><span>Your backup. Open it here later to keep working.</span></button>
+        <button id="pdfBtn" type="button" role="menuitem"><b>PDF</b><span>To read, print or share. Can't be reopened here.</span></button>
+      </div>
+    </div>
+    <span class="btn file">Open saved work<input type="file" id="restore" accept=".md,.txt,.json" aria-label="Open saved work from an exported .md file"></span>
+    <button id="resetBtn" type="button">Clear</button>
+  </div>
+</div>
+
+<div class="wrap grid">
+  <form id="form" autocomplete="off"></form>
+  <aside class="preview" aria-label="Your brief">
+    <div class="head"><b>Your brief</b><span class="note" id="words"></span></div>
+    <div class="meter" id="meter" aria-hidden="true"></div>
+    <pre id="md"></pre>
+    <span class="note">Red <code>[to fill]</code> marks what's still missing. The AI is told to show it as a placeholder, never to invent it.</span>
+  </aside>
+</div>
+
+<section class="wrap" style="padding-block:8px 40px">
+  <h2 id="after" class="sech" style="font-size:28px;margin:0 0 6px">After the first version</h2>
+  <p class="hint">Paste these into the same AI chat to improve your site.</p>
+  <ul class="iter" id="iter"></ul>
+  <h2 id="tips" class="sech" style="font-size:28px;margin:36px 0 10px">Tool tips</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>Tool</th><th>Tip</th></tr></thead>
+    <tbody>
+      <tr><td><b>Lovable</b></td><td>Paste the whole brief as the first prompt. Plan in chat mode, then build. Connect a custom domain when it's ready.</td></tr>
+      <tr><td><b>Figma Make</b></td><td>Paste the brief, ask for a design first, then iterate visually. Publish from Make or hand it to a dev tool.</td></tr>
+      <tr><td><b>Claude</b></td><td>Ask for a multi-page site as an artifact, then for the files to deploy on Netlify, GitHub Pages or Vercel.</td></tr>
+      <tr><td><b>ChatGPT</b></td><td>Use Canvas; ask for HTML and CSS in one file per page, preview, then deploy.</td></tr>
+      <tr><td><b>Framer, Wix, Squarespace AI</b></td><td>Use Parts 1 to 6 as content; paste the build instructions as the style and structure description.</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note" style="margin-top:20px">Before you publish: check every link, re-read every word, view it on your phone, and ask one person for the 30-second test. Then add the URL to your LinkedIn Featured section, Contact info and CV.</p>
+</section>
+<footer class="wrap" style="padding-block:28px 48px;color:var(--muted);font-size:14px">Become a Very Employable Person · 2026 edition.<br>© 2026 <a style="color:var(--blue)" href="https://www.linkedin.com/in/marie-auderamos-ux-researcher" target="_blank" rel="noopener">Marie-Aude Sourd</a>. All rights reserved.</footer>
+<div id="toast" hidden></div>
+
+<script>
+{
+const KEY='vep-portfolio-brief-v1';
+const PARTS=[
+ {id:'who',title:'Who I am',hint:'The basics a recruiter needs in the first 5 seconds.',f:[
+  ['name','Name','text','First name Last name'],
+  ['role','Role I want to be hired for','text','Senior Technical Writer / Content Designer / Documentation Manager'],
+  ['domain','Specialty or domain','text','API and developer docs, SaaS onboarding, medical devices, fintech...'],
+  ['value','One-sentence value statement','area','I help ... by ... so that ...'],
+  ['location','Location and work mode','text','City, country · remote / hybrid · open to relocation?'],
+  ['languages','Languages','text','English (C2), French (native), German (B2)'],
+  ['availability','Availability','text','Open to full-time roles from March 2027 / freelance projects']]},
+ {id:'aud',title:'Who will read my site',hint:'Write for one main reader.',f:[
+  ['audience','Primary audience','text','Hiring managers for documentation teams in B2B SaaS'],
+  ['audience2','Secondary audience','text','Recruiters, product managers, freelance clients'],
+  ['need30','What they need to find out in 30 seconds','area','That I write clear API docs, work well with engineers and measure impact'],
+  ['cta','What I want them to do','text','Book a 20-minute call / email me / download my CV']]},
+ {id:'pos',title:'Positioning and voice',hint:'How you sound and what sets you apart.',f:[
+  ['words3','3 words that describe how I work','text','Precise, curious, user-first'],
+  ['tone','Tone of the site','text','Professional but warm, with a touch of humour'],
+  ['skills','Top skills (max 8)','area','Docs-as-code, Markdown, Git, OpenAPI, information architecture, UX writing, style guides, AI-assisted authoring'],
+  ['tools','Tools','text','MadCap Flare, Confluence, Docusaurus, Figma, Jira, ChatGPT, Claude'],
+  ['wildcard','What makes me different (my wild card)','area','Linguistics background, ex-developer, 4 languages, I run a writing meetup']]},
+ {id:'str',title:'Site structure',hint:'Simple works best: one homepage plus one page per case study.',f:[
+  ['pages','Pages I want','area','Home (hero, selected work, short about, contact) · one page per case study · About (story, skills, CV, testimonials) · Wild card (optional)'],
+  ['cv','CV file to link','text','File name or URL, or "none"'],
+  ['linkedin','LinkedIn URL','text','https://www.linkedin.com/in/...'],
+  ['email','Email','text','name@example.com'],
+  ['booking','Booking link','text','Calendly or Cal.com URL'],
+  ['otherlinks','Other links','text','GitHub, GitLab, Medium, newsletter...']]},
+ {id:'work',title:'My work: case studies',hint:'2 to 4 projects. NDA check: if it is confidential, anonymise the client, show a redacted excerpt, rewrite a public document, or write a sample for an open-source project.',cs:true},
+ {id:'proof',title:'About, wild card and proof',hint:'Only real quotes, with permission. Never invent results.',f:[
+  ['bio','Short bio (60 to 80 words, first person)','area','Reuse the opening of your new LinkedIn About'],
+  ['story','Longer story (optional, 150 to 250 words)','area','How you got here, what drives you'],
+  ['testimonials','Testimonials (1 to 3)','area','"Quote" (Name, role, company)'],
+  ['wilditems','Wild card items','area','Talks, articles, newsletter, courses taught, hackathons, open-source contributions, side projects'],
+  ['certs','Certifications and education','text','CPTC, tcworld certificate, UX writing course, degree'],
+  ['photo','Photo','text','File name, or "use a placeholder"']]}];
+const CSF=[
+ ['title','Short title','text','Rebuilding the payments API docs'],
+ ['type','Type of work','text','API reference / getting-started guide / release notes / knowledge base / UX microcopy / style guide...'],
+ ['context','Company and context','text','A European fintech scale-up, B2B payments product'],
+ ['team','My role and team','text','Sole writer, worked with 6 engineers and 1 PM'],
+ ['timeline','Timeline','text','3 months, 2025'],
+ ['problem','Problem','area','What wasn\'t working, for whom? Data if you have it: tickets, time to first call, complaints'],
+ ['constraints','Constraints','area','Deadline, tools, no SME access, legal review, 3 languages...'],
+ ['approach','Approach','area','What did YOU do, and why? Audits, interviews, information architecture, templates, reviews'],
+ ['solution','Solution','area','What you delivered. Key decisions and trade-offs'],
+ ['results','Results','area','Numbers first: -35% support tickets in 2 months. Then feedback, adoption, what the team kept'],
+ ['learned','What I learned or would do differently','area','1 to 2 sentences'],
+ ['samples','Samples to show','text','Links to live docs, a PDF or a GitHub repo, plus the names of screenshots you will attach in your AI tool'],
+ ['before','Text sample: the original, before your edit (optional)','area','Paste a short paragraph as it was before you worked on it.'],
+ ['after','Text sample: the same paragraph, after your edit (optional)','area','Paste your improved version. Side by side, the two show your skill.'],
+ ['skillsShown','Skills shown','text','Information architecture, SME interviews, docs-as-code']];
+const CORE_CS=['title','type','problem','approach','solution','results'];
+const BUILD=`## PART 7: Build instructions for the AI
+
+You are an expert web designer and front-end developer building a personal portfolio website for the writer described above.
+
+**Content rules**
+- Use only the content I provided. Never invent projects, clients, numbers, testimonials or skills.
+- Where content is marked [to fill], add a clearly visible placeholder like [Add result here].
+- Keep my wording for the value statement, bio and case studies; you may tighten for length and fix grammar.
+- Every case study follows: Context, Problem, Approach, Solution, Results, Learnings, with a short summary box at the top (role, timeline, type of work, key result).
+
+**Design**
+- Clean, editorial, text-first design: readability beats decoration. This is a writer's portfolio, so typography is the hero.
+- Max line length about 70 characters, generous white space, clear heading hierarchy, one accent colour.
+- Responsive and mobile first. Fast and lightweight: no heavy animations, no autoplay.
+- Hero: name, role, value statement and one primary call-to-action button.
+- Selected work shown as cards: title, type of work, one-line result.
+
+**Accessibility and quality**
+- WCAG 2.2 AA: sufficient colour contrast, semantic HTML (header, nav, main, footer, one h1 per page), alt text for every image, visible focus states, keyboard navigable, skip-to-content link.
+- Link text that makes sense out of context (no "click here").
+- Page titles, meta descriptions and Open Graph tags from my content, so the link previews well on LinkedIn.
+
+**Structure**
+- Build the pages listed in Part 4, with a simple top navigation and a footer with email, LinkedIn and booking link.
+- Contact uses mailto: and the booking link; no form that needs a backend unless I ask.
+- Make the CV a downloadable link if provided.
+
+**Output**
+- Generate the full site in one go, then list: (1) placeholders I still need to fill, (2) 3 suggestions to make it stronger for my target audience.`;
+const ITER=['Review the site as a hiring manager for my target role. In 30 seconds, what do you understand about me? What is unclear?','Make the hero more specific to my primary audience. Show 3 options for the headline.','Shorten every case study summary to 3 lines and put the result first.','Check the whole site for accessibility issues against WCAG 2.2 AA and fix them.','Make the design feel warmer (or more technical, or more minimal) without reducing readability.','Add a before/after component for text samples in the case studies.','Write the meta description and Open Graph preview text for each page.'];
+
+const blankCS=()=>Object.fromEntries(CSF.map(f=>[f[0],'']));
+const fresh=()=>({v:{},cs:[blankCS(),blankCS()]});
+let S=fresh();
+try{const r=localStorage.getItem(KEY);if(r){const d=JSON.parse(r);if(d&&d.v&&Array.isArray(d.cs))S=d}}catch(e){}
+let saveT;const persist=()=>{clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}},300)};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const toast=m=>{const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(t._t);t._t=setTimeout(()=>t.hidden=true,2600)};
+const ctl=(id,type,ph,val)=>type==='area'?`<textarea id="${id}" rows="3" placeholder="${esc(ph)}">${esc(val||'')}</textarea>`:`<input type="text" id="${id}" placeholder="${esc(ph)}" value="${esc(val||'')}">`;
+
+function renderForm(){
+ $('form').innerHTML=PARTS.map((p,i)=>`<fieldset id="fs-${p.id}" class="sech"><legend><span class="dot" id="dot-${p.id}"></span>Part ${i+1}. ${esc(p.title)}</legend><p class="hint">${esc(p.hint)}</p>`+
+  (p.cs?S.cs.map((c,k)=>`<div class="cs"><h3><span>Case study ${k+1}</span>${S.cs.length>1?`<button type="button" data-rm="${k}">Remove</button>`:''}</h3>`+
+    CSF.map(([key,lab,type,ph],j)=>{const id=`cs-${k}-${key}`;const f=`<div class="field"><label for="${id}">${esc(lab)}</label>${ctl(id,type,ph,c[key])}</div>`;return f}).join('')+'</div>').join('')+
+    (S.cs.length<4?'<button type="button" id="addCs">Add a case study</button>':'<p class="note">4 case studies is the maximum: pick your strongest.</p>')
+  :p.f.map(([key,lab,type,ph])=>`<div class="field"><label for="f-${key}">${esc(lab)}</label>${ctl('f-'+key,type,ph,S.v[key])}</div>`).join(''))+'</fieldset>').join('');
+ const add=$('addCs');if(add)add.onclick=()=>{S.cs.push(blankCS());persist();renderForm();update();$(`cs-${S.cs.length-1}-title`).focus()};
+}
+let rmArm=-1;
+$('form').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;const k=+b.dataset.rm;
+ if(rmArm!==k){rmArm=k;b.textContent='Click again to remove';setTimeout(()=>{if(rmArm===k){rmArm=-1;b.textContent='Remove'}},3000);return}
+ rmArm=-1;S.cs.splice(k,1);persist();renderForm();update();toast('Case study removed.')});
+$('form').addEventListener('input',e=>{const id=e.target.id;if(id.startsWith('f-'))S.v[id.slice(2)]=e.target.value;else if(id.startsWith('cs-')){const[,k,key]=id.split('-');S.cs[+k][key]=e.target.value}persist();update()});
+
+const val=x=>(x||'').trim();
+const F=x=>val(x)||'[to fill]';
+function partState(p){if(p.cs){const filled=S.cs.filter(c=>CORE_CS.every(k=>val(c[k]))).length;const any=S.cs.some(c=>CSF.some(f=>val(c[f[0]])));return filled>=2?'done':any?'part':''}
+ const n=p.f.filter(f=>val(S.v[f[0]])).length;return n===p.f.length?'done':n?'part':''}
+function toMd(opts={}){const v=S.v,L=[];
+ L.push(`# Portfolio site brief${val(v.name)?': '+val(v.name):''}`,'','Use only the content below to build my portfolio website. Follow the build instructions in Part 7.','');
+ L.push('## PART 1: Who I am','',`- **Name:** ${F(v.name)}`,`- **Role I want to be hired for:** ${F(v.role)}`,`- **Specialty / domain:** ${F(v.domain)}`,`- **Value statement:** ${F(v.value)}`,`- **Location and work mode:** ${F(v.location)}`,`- **Languages:** ${F(v.languages)}`,`- **Availability:** ${F(v.availability)}`,'');
+ L.push('## PART 2: Who will read my site','',`- **Primary audience:** ${F(v.audience)}`,`- **Secondary audience:** ${F(v.audience2)}`,`- **What they need to find out in 30 seconds:** ${F(v.need30)}`,`- **What I want them to do:** ${F(v.cta)}`,'');
+ L.push('## PART 3: Positioning and voice','',`- **3 words that describe how I work:** ${F(v.words3)}`,`- **Tone of the site:** ${F(v.tone)}`,`- **Top skills:** ${F(v.skills)}`,`- **Tools:** ${F(v.tools)}`,`- **What makes me different:** ${F(v.wildcard)}`,'');
+ L.push('## PART 4: Site structure','',`- **Pages:** ${val(v.pages)||'Home (hero, selected work, short about, contact) · one page per case study · About (story, skills, CV, testimonials)'}`,`- **CV file:** ${F(v.cv)}`,`- **LinkedIn:** ${F(v.linkedin)}`,`- **Email:** ${F(v.email)}`,`- **Booking link:** ${F(v.booking)}`,`- **Other links:** ${val(v.otherlinks)||'none'}`,'');
+ L.push('## PART 5: My work (case studies)','');
+ S.cs.forEach((c,k)=>{L.push(`### Case study ${k+1}: ${F(c.title)}`,'');CSF.slice(1).forEach(([key,lab])=>{if((key==='before'||key==='after')&&!val(c[key]))return;L.push(`- **${lab}:** ${F(c[key])}`)});L.push('')});
+ L.push('## PART 6: About, wild card and proof','',`- **Short bio:** ${F(v.bio)}`,`- **Longer story:** ${val(v.story)||'none'}`,`- **Testimonials:** ${val(v.testimonials)||'none'}`,`- **Wild card items:** ${F(v.wilditems)}`,`- **Certifications and education:** ${F(v.certs)}`,`- **Photo:** ${val(v.photo)||'use a placeholder'}`,'');
+ L.push(BUILD,'');
+ if(opts.keep){L.push('## PART 8: Iteration prompts','');ITER.forEach(t=>L.push('- '+t));L.push('')}
+ if(opts.data)L.push(`<!-- vep-data:${btoa(unescape(encodeURIComponent(JSON.stringify(S))))} -->`);
+ return L.join('\n')}
+function update(){const md=toMd();
+ $('md').innerHTML=esc(md).split('\n').map(l=>/^#{1,3} /.test(l)?`<span class="h">${l}</span>`:l.replace(/\[to fill\]/g,'<span class="e">[to fill]</span>')).join('\n');
+ const states=PARTS.map(partState);PARTS.forEach((p,i)=>{$('dot-'+p.id).className='dot '+states[i]});
+ $('meter').innerHTML=states.map((s,i)=>`<i class="${s}" title="Part ${i+1}"></i>`).join('');
+ const done=states.filter(s=>s==='done').length;$('mini').textContent=`${done} of 6 parts complete`;
+ const gaps=(md.match(/\[to fill\]/g)||[]).length;$('words').textContent=gaps?`${gaps} gaps left`:'No gaps left'}
+
+$('iter').innerHTML=ITER.map((t,i)=>`<li><span>${esc(t)}</span><button type="button" data-it="${i}">Copy</button></li>`).join('');
+const copy=async(text,msg)=>{try{await navigator.clipboard.writeText(text);toast(msg)}catch(e){toast('Copy did not work here. Select the text by hand.')}};
+$('iter').addEventListener('click',e=>{const b=e.target.closest('[data-it]');if(b)copy(ITER[+b.dataset.it],'Prompt copied.')});
+$('copyBtn').onclick=()=>copy(toMd(),'Brief copied. Paste it into your AI site builder.');
+
+/* export */
+const dlP=(window.claude&&window.claude.use)?window.claude.use('downloads').catch(()=>null):Promise.resolve(null);
+const today=()=>new Date().toISOString().slice(0,10);
+const slug=()=>(val(S.v.name)||'my').toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'my';
+const nativeSave=(filename,data)=>{try{const blob=data instanceof Blob?data:new Blob([data],{type:'text/markdown;charset=utf-8'});const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Saved in your Downloads. Use Open saved work with the .md file to continue later.');return true}catch(e){toast('The file could not be saved here.');return false}};
+async function offer(filename,data){const d=await dlP;if(!d){nativeSave(filename,data);return}
+ try{await d.save({filename,data});toast('Saved in your Downloads. Use Open saved work with the .md file to continue later.')}catch(e){toast(e&&e.code==='declined'?'Download cancelled.':'The file could not be saved here.')}}
+$('mdBtn').onclick=()=>offer(`portfolio-brief-${slug()}-${today()}.md`,toMd({keep:true,data:true}));
+const loadScript=src=>new Promise((res,rej)=>{if(document.querySelector(`script[src="${src}"]`))return res();const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)});
+const latin=s=>s.replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/[–—]/g,'-').replace(/…/g,'...').replace(/[^\x09\x0A\x0D\x20-\x7E\xA0-\xFF]/g,'');
+async function mdToPdf(md){await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');const{jsPDF}=window.jspdf;const doc=new jsPDF({unit:'pt',format:'a4'});const M=50,PH=841.89,W=595.28-2*M;let y=M;
+ const put=(text,size,style,indent,gap)=>{doc.setFont('helvetica',style);doc.setFontSize(size);const lh=size*1.4;doc.splitTextToSize(text,W-indent).forEach(l=>{if(y+lh>PH-M){doc.addPage();y=M}doc.text(l,M+indent,y+size);y+=lh});y+=gap};
+ latin(md).split('\n').forEach(raw=>{if(raw.startsWith('<!--'))return;const line=raw.replace(/\*\*/g,'');
+  if(line.startsWith('# '))put(line.slice(2),20,'bold',0,6);else if(line.startsWith('## ')){y+=8;put(line.slice(3),14,'bold',0,4)}else if(line.startsWith('### '))put(line.slice(4),12,'bold',0,2);
+  else if(line.startsWith('- '))put('- '+line.slice(2),10.5,'normal',10,1);else if(!line.trim())y+=5;else put(line,10.5,'normal',0,1)});
+ return doc.output('blob')}
+$('pdfBtn').onclick=async()=>{let b;try{b=await mdToPdf(toMd({keep:true}))}catch(e){toast('The PDF could not be built here. Export a text file instead.');return}offer(`portfolio-brief-${slug()}-${today()}.pdf`,b)};
+$('restore').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const txt=await f.text();let d=null;
+ const m=txt.match(/<!-- vep-data:([A-Za-z0-9+/=]+) -->/);try{d=m?JSON.parse(decodeURIComponent(escape(atob(m[1])))):JSON.parse(txt)}catch(err){}
+ if(!d||!d.v||!Array.isArray(d.cs)){toast('This file is not an export from this page.');return}
+ d.cs=d.cs.slice(0,4).map(c=>Object.assign(blankCS(),c));if(!d.cs.length)d.cs=[blankCS()];S=d;persist();renderForm();update();toast('Your brief is back. Keep going.')});
+let armed=false;$('resetBtn').onclick=()=>{if(!armed){armed=true;$('resetBtn').textContent='Click again to clear all';setTimeout(()=>{armed=false;$('resetBtn').textContent='Clear'},3500);return}
+ armed=false;$('resetBtn').textContent='Clear';S=fresh();persist();renderForm();update();toast('Cleared.')};
+
+renderForm();update();
+window.__PARTS=PARTS.map(p=>({id:p.id,title:p.title,hint:p.hint}));
+}
+</script>
+<script>
+(()=>{const b=document.getElementById('expBtn'),m=document.getElementById('expMenu');
+const set=o=>{m.hidden=!o;b.setAttribute('aria-expanded',o);if(o){m.style.left='';m.style.right='';const r=m.getBoundingClientRect();if(r.left<8){m.style.right='auto';m.style.left='0'}}};
+b.addEventListener('click',e=>{e.stopPropagation();set(m.hidden);if(!m.hidden)m.querySelector('button').focus()});
+m.addEventListener('click',()=>set(false));
+document.addEventListener('click',e=>{if(!m.hidden&&!m.contains(e.target))set(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!m.hidden){set(false);b.focus()}});})();
+</script>
+<button type="button" class="totop primary" id="toTop" hidden aria-label="Back to top">↑ Top</button>
+<script>
+(()=>{const goTo=id=>{const h=document.getElementById(id);if(!h)return;const bar=document.querySelector('.bar');const off=(bar?bar.getBoundingClientRect().height:0)+16;window.scrollTo({top:h.getBoundingClientRect().top+scrollY-off,behavior:'smooth'});h.setAttribute('tabindex','-1');h.focus({preventScroll:true})};
+const esc2=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const items=(window.__PARTS||[]).map((p,i)=>[`fs-${p.id}`,String(i+1),p.title,p.hint]).concat([['after','+','After the first version','Prompts to improve your site once the AI has built it.'],['tips','+','Tool tips','How to use the brief in Lovable, Figma Make, Claude, ChatGPT and others.']]);
+document.getElementById('toc').innerHTML=items.map(([id,n,ti,d])=>`<li><a href="#${id}" data-go="${id}"><span class="n">${n}</span><span><span class="t">${esc2(ti)}</span><span class="d">${esc2(d)}</span></span></a></li>`).join('');
+document.querySelector('.toc').addEventListener('click',e=>{const a=e.target.closest('a[data-go]');if(!a)return;e.preventDefault();goTo(a.dataset.go)});
+const tt=document.getElementById('toTop');const onS=()=>{tt.hidden=scrollY<700};addEventListener('scroll',onS,{passive:true});onS();
+tt.addEventListener('click',()=>{window.scrollTo({top:0,behavior:'smooth'});const h=document.querySelector('h1');if(h){h.setAttribute('tabindex','-1');h.focus({preventScroll:true})}});})();
+</script>
+
+</body>
+</html>
