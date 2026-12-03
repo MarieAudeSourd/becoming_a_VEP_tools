@@ -14,7 +14,7 @@ Two free web tools for the course **Become a Very Employable Person**, taught by
 - **No account, no sign-in.** Open the page and start.
 - **Your work stays in your browser.** Nothing you type is sent to a server. It is saved automatically on your own device, in the browser you are using.
 - **Your LinkedIn PDF is read on your device.** The audit removes your email and phone number automatically.
-- **Keep a copy.** Use **Export → Text file (.md)** to save your work. To continue later, or on another computer, use **Open saved work** and choose that file. A PDF export is for reading and sharing only; it can't be reopened.
+- **Keep a copy.** Use **Export → Backup file (.md)** to save your work. On another computer, or if your work has disappeared, open **Where is my work saved?** at the top of the tool and click **Load my backup file**. A PDF export is for reading and sharing only; it can't be loaded back.
 - Clearing your browser data, or using a private window, erases unsaved work.
 
 ## Files
@@ -39,5 +39,3 @@ To update a tool, replace its file in the repository. The site refreshes within 
 ## Credits
 
 © 2026 Marie-Aude Sourd. All rights reserved.
-# becoming_a_VEP_tools
-Material created for my course "Becoming a Very Employable Person"

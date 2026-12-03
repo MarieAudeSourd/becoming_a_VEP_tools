@@ -191,10 +191,11 @@ button.primary,.btn.primary{color:light-dark(#ffffff,#1b1029)!important}
       <ul style="margin:6px 0 0;padding-left:20px">
         <li><b>Saved automatically as you type, only in this browser, on this computer.</b> Nothing goes online. Nobody else can see it, not even your teacher.</li>
         <li><b>It can disappear</b> if you clear your browsing data, use a private window, or switch to another computer or browser.</li>
-        <li><b>To keep it:</b> click <b>Export</b>, then <b>Text file (.md)</b>. The file is saved in your Downloads folder. That file is your backup.</li>
-        <li><b>To continue later:</b> click <b>Open saved work</b> and choose that .md file. Everything comes back as you left it.</li>
-        <li><b>The PDF export</b> is for reading, printing or sharing. It can't be opened back in this app.</li>
+        <li><b>To keep a copy:</b> click <b>Export</b>, then <b>Backup file (.md)</b>. It goes to your Downloads folder. Keep it somewhere safe.</li>
+        <li><b>On another computer, or if your work has disappeared:</b> load your backup file with the button below. Everything comes back as you left it.</li>
+        <li><b>The PDF export</b> is for reading, printing or sharing. It can't be loaded back into this app.</li>
       </ul>
+      <span class="btn file" style="margin-top:10px">Load my backup file<input type="file" id="restore" accept=".md,.txt,.json" aria-label="Load my backup file (the .md file from Export)"></span>
     </details>
   </div>
 </header>
@@ -205,11 +206,10 @@ button.primary,.btn.primary{color:light-dark(#ffffff,#1b1029)!important}
     <div class="exp">
       <button class="primary" id="expBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="expMenu">Export <span aria-hidden="true">▾</span></button>
       <div class="exp-menu" id="expMenu" role="menu" hidden>
-        <button id="mdBtn" type="button" role="menuitem"><b>Text file (.md)</b><span>Your backup. Open it here later to keep working.</span></button>
+        <button id="mdBtn" type="button" role="menuitem"><b>Backup file (.md)</b><span>To continue later, or on another computer.</span></button>
         <button id="pdfBtn" type="button" role="menuitem"><b>PDF</b><span>To read, print or share. Can't be reopened here.</span></button>
       </div>
     </div>
-    <span class="btn file">Open saved work<input type="file" id="restore" accept=".md,.txt,.json" aria-label="Open saved work from an exported .md file"></span>
     <button id="resetBtn" type="button">Clear</button>
   </div>
 </div>
@@ -244,7 +244,7 @@ button.primary,.btn.primary{color:light-dark(#ffffff,#1b1029)!important}
         <li><b>Nothing is analysed or sent anywhere.</b> The app does not score you and does not share your text with any AI. Everything stays in this browser.</li>
         <li><b>Step 3 uses it.</b> Your profile and job ads are inserted into the AI prompts automatically. You copy a prompt, paste it into the AI of your choice (ChatGPT, Claude, Gemini, Copilot...), and that AI compares your profile with the ads.</li>
         <li><b>The job ads make the feedback specific.</b> With them, the AI tells you which keywords, skills and experience the ads ask for that your profile doesn't show yet. Without them, you get generic advice.</li>
-        <li><b>It's saved in this browser only.</b> Click Export, then Text file, to keep a copy, and Open saved work to pick up where you left off (see <i>Where is my work saved?</i> at the top).</li>
+        <li><b>It's saved in this browser only.</b> Click Export, then Backup file, to keep a copy; you can load it again on any computer (see <i>Where is my work saved?</i> at the top).</li>
       </ul>
     </details>
   </section>
@@ -460,9 +460,9 @@ function toMd(withData){const{sec,total,n}=totals();const L=[];
  const noted=PROMPTS.filter(p=>(S.notes[p.id]||'').trim());if(noted.length){L.push('## What I took from the AI audit','');noted.forEach(p=>L.push(`### ${p.title}`,'',S.notes[p.id].trim(),''))}
  if(S.profile.trim())L.push('## Profile text used','','```',S.profile.trim(),'```','');if(S.jobs.trim())L.push('## Target job ad(s)','','```',S.jobs.trim(),'```','');
  if(withData)L.push(`<!-- vep-data:${b64(JSON.stringify(S))} -->`);return L.join('\n')}
-const nativeSave=(filename,data)=>{try{const blob=data instanceof Blob?data:new Blob([data],{type:'text/markdown;charset=utf-8'});const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Saved in your Downloads. Use Open saved work with the .md file to continue later.');return true}catch(e){toast('The file could not be saved here.');return false}};
+const nativeSave=(filename,data)=>{try{const blob=data instanceof Blob?data:new Blob([data],{type:'text/markdown;charset=utf-8'});const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Saved in your Downloads. This is your backup file. To reload it, open “Where is my work saved?” at the top.');return true}catch(e){toast('The file could not be saved here.');return false}};
 async function offer(filename,data){const d=await dlP;if(!d)return nativeSave(filename,data);
- try{await d.save({filename,data});toast('Saved in your Downloads. Use Open saved work with the .md file to continue later.');return true}catch(e){toast(e&&e.code==='declined'?'Download cancelled.':'The file could not be saved here.');return false}}
+ try{await d.save({filename,data});toast('Saved in your Downloads. This is your backup file. To reload it, open “Where is my work saved?” at the top.');return true}catch(e){toast(e&&e.code==='declined'?'Download cancelled.':'The file could not be saved here.');return false}}
 $('mdBtn').onclick=()=>offer(`linkedin-audit-${slug()}-${today()}.md`,toMd(true));
 const latin=s=>s.replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/[–—]/g,'-').replace(/…/g,'...').replace(/[•●]/g,'-').replace(/[^\x09\x0A\x0D\x20-\x7E\xA0-\xFF]/g,'');
 async function mdToPdf(md){await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');const{jsPDF}=window.jspdf;const doc=new jsPDF({unit:'pt',format:'a4'});const M=50,PW=595.28,PH=841.89,W=PW-2*M;let y=M,code=false;
@@ -477,7 +477,7 @@ $('pdfBtn').onclick=async()=>{let blob;try{blob=await mdToPdf(toMd(false))}catch
 /* restore and clear */
 $('restore').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const txt=await f.text();let data=null;
  const m=txt.match(/<!-- vep-data:([A-Za-z0-9+/=]+) -->/);try{data=m?JSON.parse(unb64(m[1])):JSON.parse(txt)}catch(err){}
- if(!data||typeof data!=='object'||!('scores' in data)){toast('This file is not an export from this page.');return}
+ if(!data||typeof data!=='object'||!('scores' in data)){toast('This isn’t a backup file from this page. Use the .md file from Export.');return}
  S=Object.assign({name:'',profile:'',jobs:'',scores:{},prompts:{},notes:{},headline:'',about:'',pitch:'',fix1:'',fix2:'',fix3:'',checks:{}},data);persist();renderAll();toast('Your audit is back. Keep going.')});
 let armed=false;$('resetBtn').onclick=()=>{if(!armed){armed=true;$('resetBtn').textContent='Click again to clear all';setTimeout(()=>{armed=false;$('resetBtn').textContent='Clear'},3500);return}
  armed=false;$('resetBtn').textContent='Clear';S={name:'',profile:'',jobs:'',scores:{},prompts:{},notes:{},headline:'',about:'',pitch:'',fix1:'',fix2:'',fix3:'',checks:{}};persist();renderAll();toast('Cleared. Export first next time if you want a copy.')};

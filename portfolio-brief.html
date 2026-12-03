@@ -51,7 +51,7 @@ input:focus,textarea:focus,button:focus-visible{outline:3px solid color-mix(in s
 .cs h3{margin:0 0 10px;display:flex;gap:10px;align-items:center;font-size:19px}
 .cs h3 span{margin-right:auto}
 .pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
-.preview{position:sticky;top:76px;background:var(--panel);border-radius:14px;padding:16px;display:grid;gap:10px;max-height:calc(100svh - 96px)}
+.preview{position:sticky;top:76px;background:var(--panel);border-radius:14px;padding:16px;display:grid;gap:10px;max-height:calc(100svh - 96px);grid-template-rows:auto auto minmax(0,1fr) auto;overflow:hidden}
 .preview .head{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .preview .head b{margin-right:auto;font-size:18px}
 .meter{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
@@ -69,7 +69,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}
 th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
 .scroll{overflow-x:auto}
 #toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-weight:600;max-width:calc(100vw - 32px);z-index:9}
-@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.preview{position:static;max-height:none}pre#md{max-height:70svh}}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.preview{position:static;max-height:none;grid-template-rows:none;overflow:visible}pre#md{max-height:70svh}}
 @media(max-width:560px){.pair{grid-template-columns:minmax(0,1fr)}.bar button,.bar .btn{padding:8px 10px;font-size:14px}}
 .exp{position:relative;display:inline-block}
 .exp-menu{position:absolute;top:calc(100% + 6px);right:0;z-index:60;min-width:16em;max-width:min(22em,calc(100vw - 32px));background:var(--bg);border:1.5px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.18);padding:6px;display:grid;gap:4px}
@@ -102,22 +102,56 @@ h2 small{background:var(--lime)!important;color:var(--deep)!important}
 ::selection{background:#d7ff19;color:#1b1029}
 button.primary,.btn.primary{color:light-dark(#ffffff,#1b1029)!important}
 .track{background:light-dark(#ece4f7,#2c2040)!important}
+/* 2026-12-03 redesign: one column, one part open at a time */
+.wrap{max-width:760px}
+header{border-bottom:0;padding-block:26px 16px}
+h1{font-size:clamp(28px,4.2vw,38px);max-width:none}
+main{padding-block:8px 40px}
+h2.step{font-size:22px;line-height:1.25;margin:30px 0 4px;display:flex;gap:10px;align-items:center}
+h2.step small{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;font-size:15px;font-weight:800;flex:none}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--line);flex:none}
+.dot.part{background:var(--amber)}.dot.done{background:var(--green)}
+details.part,details.block{border:1.5px solid var(--line);border-radius:12px;margin:0 0 10px;background:var(--bg)}
+details.part>summary,details.block>summary{list-style:none;cursor:pointer;padding:13px 16px;display:flex;gap:10px;align-items:center;font-weight:700;font-size:17px;color:var(--ink)}
+details>summary::-webkit-details-marker{display:none}
+details.part>summary .pt,details.block>summary .st{margin-right:auto}
+details.part>summary:hover .pt,details.block>summary:hover .st,details.part>summary:focus-visible .pt,details.block>summary:focus-visible .st{color:var(--blue);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+.pm{font-size:14px;color:var(--muted);font-weight:500;white-space:nowrap}
+.chev{color:var(--muted);transition:transform .15s}
+details[open]>summary .chev{transform:rotate(180deg)}
+details.part[open]>summary,details.block[open]>summary{border-bottom:1px solid var(--line)}
+.pb{padding:14px 16px 16px}
+details.block>:not(summary){margin-inline:16px}
+details.block>:nth-child(2){margin-top:12px}
+details.block>:last-child{margin-bottom:16px}
+.next{margin-top:4px}
+details.more{margin:4px 0 0}
+details.more>summary{cursor:pointer;color:var(--blue);font-weight:600;padding:6px 0;list-style:none}
+details.more>summary::before{content:"+ "}
+details.more[open]>summary::before{content:"− "}
+details.more>summary:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+details.more[open]{margin-bottom:6px}
+.cs{padding:14px;margin-bottom:12px}
+.cs h3{font-size:17px}
+pre#md{max-height:60svh;min-height:0}
+.meter{margin-bottom:10px}
+@media(max-width:560px){details.part>summary,details.block>summary{font-size:16px;padding:12px 14px}.pb{padding:12px 14px 14px}details.block>:not(summary){margin-inline:14px}}
 </style>
 
 <header>
   <div class="wrap">
     <h1>Plan your portfolio site, then let AI build it</h1>
-    <p class="lede">Fill in the six parts. The brief on the right writes itself, with build instructions any AI site builder understands: Lovable, Figma Make, Claude, ChatGPT, Bolt, v0, Framer.</p>
-    <nav class="toc" aria-label="Parts on this page"><b>What you'll do</b><ol id="toc"></ol></nav>
+    <p class="lede">Answer six short parts, one at a time. Your answers become a brief that you paste into an AI site builder such as Lovable, Claude or ChatGPT. You can stop at any point and come back.</p>
     <details class="savebox" style="background:var(--panel);border-radius:10px;padding:12px 14px;margin-top:14px;font-size:15px;max-width:72ch">
       <summary style="cursor:pointer"><b>Where is my work saved?</b></summary>
       <ul style="margin:6px 0 0;padding-left:20px">
         <li><b>Saved automatically as you type, only in this browser, on this computer.</b> Nothing goes online. Nobody else can see it, not even your teacher.</li>
         <li><b>It can disappear</b> if you clear your browsing data, use a private window, or switch to another computer or browser.</li>
-        <li><b>To keep it:</b> click <b>Export</b>, then <b>Text file (.md)</b>. The file is saved in your Downloads folder. That file is your backup.</li>
-        <li><b>To continue later:</b> click <b>Open saved work</b> and choose that .md file. Everything comes back as you left it.</li>
-        <li><b>The PDF export</b> is for reading, printing or sharing. It can't be opened back in this app.</li>
+        <li><b>To keep a copy:</b> click <b>Export</b>, then <b>Backup file (.md)</b>. It goes to your Downloads folder. Keep it somewhere safe.</li>
+        <li><b>On another computer, or if your work has disappeared:</b> load your backup file with the button below. Everything comes back as you left it.</li>
+        <li><b>The PDF export</b> is for reading, printing or sharing. It can't be loaded back into this app.</li>
       </ul>
+      <span class="btn file" style="margin-top:10px">Load my backup file<input type="file" id="restore" accept=".md,.txt,.json" aria-label="Load my backup file (the .md file from Export)"></span>
     </details>
   </div>
 </header>
@@ -129,28 +163,30 @@ button.primary,.btn.primary{color:light-dark(#ffffff,#1b1029)!important}
     <div class="exp">
       <button id="expBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="expMenu">Export <span aria-hidden="true">▾</span></button>
       <div class="exp-menu" id="expMenu" role="menu" hidden>
-        <button id="mdBtn" type="button" role="menuitem"><b>Text file (.md)</b><span>Your backup. Open it here later to keep working.</span></button>
+        <button id="mdBtn" type="button" role="menuitem"><b>Backup file (.md)</b><span>To continue later, or on another computer.</span></button>
         <button id="pdfBtn" type="button" role="menuitem"><b>PDF</b><span>To read, print or share. Can't be reopened here.</span></button>
       </div>
     </div>
-    <span class="btn file">Open saved work<input type="file" id="restore" accept=".md,.txt,.json" aria-label="Open saved work from an exported .md file"></span>
     <button id="resetBtn" type="button">Clear</button>
   </div>
 </div>
 
-<div class="wrap grid">
+<main class="wrap">
+  <h2 class="step" id="s1"><small>1</small>Fill in the six parts</h2>
+  <p class="hint">Start with Part 1. Fields you leave empty show as a placeholder in your site, never as invented content.</p>
   <form id="form" autocomplete="off"></form>
-  <aside class="preview" aria-label="Your brief">
-    <div class="head"><b>Your brief</b><span class="note" id="words"></span></div>
+
+  <h2 class="step" id="s2"><small>2</small>Copy your brief into an AI builder</h2>
+  <p class="hint">Click <b>Copy for my AI builder</b> at the top, then paste it as your first message in your AI tool.</p>
+  <details class="block" id="briefBox">
+    <summary><span class="st">Preview your brief</span><span class="pm" id="words"></span><span class="chev" aria-hidden="true">▾</span></summary>
     <div class="meter" id="meter" aria-hidden="true"></div>
     <pre id="md"></pre>
-    <span class="note">Red <code>[to fill]</code> marks what's still missing. The AI is told to show it as a placeholder, never to invent it.</span>
-  </aside>
-</div>
-
-<section class="wrap" style="padding-block:8px 40px">
-  <h2 id="pics" class="sech" style="font-size:28px;margin:0 0 6px">Add your pictures</h2>
-  <p class="hint">The brief is text only, so your photo and screenshots don't travel with it. You add them yourself in your AI tool, in the same chat.</p>
+    <p class="note">Red <code>[to fill]</code> marks what's still missing. The AI is told to show it as a placeholder, never to invent it.</p>
+  </details>
+  <details class="block" id="pics">
+    <summary><span class="st">Add your pictures</span><span class="chev" aria-hidden="true">▾</span></summary>
+    <p class="hint">The brief is text only, so your photo and screenshots don't travel with it. You add them yourself in your AI tool, in the same chat.</p>
   <ol style="max-width:72ch;padding-left:22px;margin:10px 0 0;display:grid;gap:8px">
     <li><b>Prepare them.</b> Crop each screenshot to what matters, blur any client or private information, and give each file a clear name, for example <code>case1-before.png</code>. Use the same names in the brief (Samples to show, and Photo).</li>
     <li><b>Paste the brief first,</b> as your first message.</li>
@@ -158,13 +194,9 @@ button.primary,.btn.primary{color:light-dark(#ffffff,#1b1029)!important}
     <li><b>Check the result.</b> If a picture is in the wrong place, say which file goes where. Anything missing shows as a placeholder, so you can add it later.</li>
   </ol>
   <p class="note" style="margin-top:10px">How each tool handles images: <a href="https://docs.lovable.dev/tips-tricks/using-images" target="_blank" rel="noopener">Lovable</a>, <a href="https://help.figma.com/hc/en-us/articles/31304529835671" target="_blank" rel="noopener">Figma Make</a>. In Claude and ChatGPT, attach them with the + button.</p>
-</section>
-
-<section class="wrap" style="padding-block:8px 40px">
-  <h2 id="after" class="sech" style="font-size:28px;margin:0 0 6px">After the first version</h2>
-  <p class="hint">Paste these into the same AI chat to improve your site.</p>
-  <ul class="iter" id="iter"></ul>
-  <h2 id="tips" class="sech" style="font-size:28px;margin:36px 0 10px">Tool tips</h2>
+  </details>
+  <details class="block" id="tips">
+    <summary><span class="st">Tips for each AI tool</span><span class="chev" aria-hidden="true">▾</span></summary>
   <div class="scroll"><table>
     <thead><tr><th>Tool</th><th>Tip</th></tr></thead>
     <tbody>
@@ -175,8 +207,16 @@ button.primary,.btn.primary{color:light-dark(#ffffff,#1b1029)!important}
       <tr><td><b>Framer, Wix, Squarespace AI</b></td><td>Use Parts 1 to 6 as content; paste the build instructions as the style and structure description.</td></tr>
     </tbody>
   </table></div>
-  <p class="note" style="margin-top:20px">Before you publish: check every link, re-read every word, view it on your phone, and ask one person for the 30-second test. Then add the URL to your LinkedIn Featured section, Contact info and CV.</p>
-</section>
+  </details>
+
+  <h2 class="step" id="s3"><small>3</small>Improve the first version</h2>
+  <details class="block" id="after">
+    <summary><span class="st">Prompts to improve your site</span><span class="chev" aria-hidden="true">▾</span></summary>
+    <p class="hint">Paste these into the same AI chat.</p>
+    <ul class="iter" id="iter"></ul>
+  </details>
+  <p class="note" style="margin-top:14px">Before you publish: check every link, re-read every word, view it on your phone, and ask one person for the 30-second test. Then add the URL to your LinkedIn Featured section, Contact info and CV.</p>
+</main>
 <footer class="wrap" style="padding-block:28px 48px;color:var(--muted);font-size:14px">Become a Very Employable Person · 2026 edition.<br>© 2026 <a style="color:var(--blue)" href="https://www.linkedin.com/in/marie-auderamos-ux-researcher" target="_blank" rel="noopener">Marie-Aude Sourd</a>. All rights reserved.</footer>
 <div id="toast" hidden></div>
 
@@ -217,7 +257,7 @@ const PARTS=[
   ['testimonials','Testimonials (1 to 3)','area','"Quote" (Name, role, company)'],
   ['wilditems','Wild card items','area','Talks, articles, newsletter, courses taught, hackathons, open-source contributions, side projects'],
   ['certs','Certifications and education','text','CPTC, tcworld certificate, UX writing course, degree'],
-  ['photo','Photo','text','File name, e.g. first-last.jpg, or "use a placeholder". You attach the image in your AI tool.']]}];
+  ['photo','Photo','text','File name, e.g. first-last.jpg (attached in your AI tool)']]}];
 const CSF=[
  ['title','Short title','text','Rebuilding the payments API docs'],
  ['type','Type of work','text','API reference / getting-started guide / release notes / knowledge base / UX microcopy / style guide...'],
@@ -264,7 +304,7 @@ You are an expert web designer and front-end developer building a personal portf
 
 **Output**
 - Generate the full site in one go, then list: (1) placeholders I still need to fill, (2) 3 suggestions to make it stronger for my target audience.`;
-const ITER=['Review the site as a hiring manager for my target role. In 30 seconds, what do you understand about me? What is unclear?','Make the hero more specific to my primary audience. Show 3 options for the headline.','Shorten every case study summary to 3 lines and put the result first.','Check the whole site for accessibility issues against WCAG 2.2 AA and fix them.','Make the design feel warmer (or more technical, or more minimal) without reducing readability.','Add a before/after component for text samples in the case studies.','Write the meta description and Open Graph preview text for each page.'];
+const ITER=['Review the site as a hiring manager for my target role. In 30 seconds, what do you understand about me? What is unclear?','Make the hero more specific to my primary audience. Show 3 options for the headline.','Shorten every case study summary to 3 lines and put the result first.','Check the whole site for accessibility issues against WCAG 2.2 AA and fix them.','Make the design feel warmer (or more technical, or more minimal) without reducing readability.','Add a before/after component for text samples in the case studies.','Write the short text that shows under each page in Google, and the title, text and image that show when I share my link on LinkedIn. Make them specific to my target role.'];
 
 const blankCS=()=>Object.fromEntries(CSF.map(f=>[f[0],'']));
 const fresh=()=>({v:{},cs:[blankCS(),blankCS()]});
@@ -276,14 +316,25 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const toast=m=>{const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(t._t);t._t=setTimeout(()=>t.hidden=true,2600)};
 const ctl=(id,type,ph,val)=>type==='area'?`<textarea id="${id}" rows="3" placeholder="${esc(ph)}">${esc(val||'')}</textarea>`:`<input type="text" id="${id}" placeholder="${esc(ph)}" value="${esc(val||'')}">`;
 
+const CORE=new Set(CORE_CS);
 function renderForm(){
- $('form').innerHTML=PARTS.map((p,i)=>`<fieldset id="fs-${p.id}" class="sech"><legend><span class="dot" id="dot-${p.id}"></span>Part ${i+1}. ${esc(p.title)}</legend><p class="hint">${esc(p.hint)}</p>`+
+ const ex=[...document.querySelectorAll('#form details[open]')].map(d=>d.id);
+ const open=new Set(document.querySelector('#form details')?ex:['fs-who']);
+ const fld=(id,lab,type,ph,v)=>`<div class="field"><label for="${id}">${esc(lab)}</label>${ctl(id,type,ph,v)}</div>`;
+ $('form').innerHTML=PARTS.map((p,i)=>`<details class="part sech" id="fs-${p.id}"${open.has('fs-'+p.id)?' open':''}><summary><span class="dot" id="dot-${p.id}"></span><span class="pt">Part ${i+1}. ${esc(p.title)}</span><span class="pm" id="pm-${p.id}"></span><span class="chev" aria-hidden="true">▾</span></summary><div class="pb"><p class="hint">${esc(p.hint)}</p>`+
   (p.cs?S.cs.map((c,k)=>`<div class="cs"><h3><span>Case study ${k+1}</span>${S.cs.length>1?`<button type="button" data-rm="${k}">Remove</button>`:''}</h3>`+
-    CSF.map(([key,lab,type,ph],j)=>{const id=`cs-${k}-${key}`;const f=`<div class="field"><label for="${id}">${esc(lab)}</label>${ctl(id,type,ph,c[key])}</div>`;return f}).join('')+'</div>').join('')+
-    (S.cs.length<4?'<button type="button" id="addCs">Add a case study</button>':'<p class="note">4 case studies is the maximum: pick your strongest.</p>')
-  :p.f.map(([key,lab,type,ph])=>`<div class="field"><label for="f-${key}">${esc(lab)}</label>${ctl('f-'+key,type,ph,S.v[key])}</div>`).join(''))+'</fieldset>').join('');
+    CSF.filter(f=>CORE.has(f[0])).map(([key,lab,type,ph])=>fld(`cs-${k}-${key}`,lab,type,ph,c[key])).join('')+
+    `<details class="more" id="more-${k}"${open.has('more-'+k)?' open':''}><summary>More detail (optional): context, team, samples, text samples</summary>`+
+    CSF.filter(f=>!CORE.has(f[0])).map(([key,lab,type,ph])=>fld(`cs-${k}-${key}`,lab,type,ph,c[key])).join('')+'</details></div>').join('')+
+    (S.cs.length<4?'<button type="button" id="addCs">Add a case study</button> ':'<p class="note">4 case studies is the maximum: pick your strongest.</p>')
+  :p.f.map(([key,lab,type,ph])=>fld('f-'+key,lab,type,ph,S.v[key])).join(''))+
+  (i<PARTS.length-1?`<div><button type="button" class="next" data-next="${i+1}">Next: Part ${i+2} ›</button></div>`:`<div><button type="button" class="next" data-done="1">Done: go to step 2 ›</button></div>`)+'</div></details>').join('');
  const add=$('addCs');if(add)add.onclick=()=>{S.cs.push(blankCS());persist();renderForm();update();$(`cs-${S.cs.length-1}-title`).focus()};
 }
+$('form').addEventListener('click',e=>{const b=e.target.closest('[data-next],[data-done]');if(!b)return;const cur=b.closest('details.part');if(cur)cur.open=false;
+ const target=b.dataset.done?$('s2'):$('fs-'+PARTS[+b.dataset.next].id);if(target.tagName==='DETAILS')target.open=true;
+ const bar=document.querySelector('.bar');window.scrollTo({top:target.getBoundingClientRect().top+scrollY-(bar?bar.offsetHeight:0)-12,behavior:'smooth'});
+ const f=target.tagName==='DETAILS'?target.querySelector('input,textarea'):null;if(f)setTimeout(()=>f.focus({preventScroll:true}),350)});
 let rmArm=-1;
 $('form').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;const k=+b.dataset.rm;
  if(rmArm!==k){rmArm=k;b.textContent='Click again to remove';setTimeout(()=>{if(rmArm===k){rmArm=-1;b.textContent='Remove'}},3000);return}
@@ -301,7 +352,7 @@ function toMd(opts={}){const v=S.v,L=[];
  L.push('## PART 3: Positioning and voice','',`- **3 words that describe how I work:** ${F(v.words3)}`,`- **Tone of the site:** ${F(v.tone)}`,`- **Top skills:** ${F(v.skills)}`,`- **Tools:** ${F(v.tools)}`,`- **What makes me different:** ${F(v.wildcard)}`,'');
  L.push('## PART 4: Site structure','',`- **Pages:** ${val(v.pages)||'Home (hero, selected work, short about, contact) · one page per case study · About (story, skills, CV, testimonials)'}`,`- **CV file:** ${F(v.cv)}`,`- **LinkedIn:** ${F(v.linkedin)}`,`- **Email:** ${F(v.email)}`,`- **Booking link:** ${F(v.booking)}`,`- **Other links:** ${val(v.otherlinks)||'none'}`,'');
  L.push('## PART 5: My work (case studies)','');
- S.cs.forEach((c,k)=>{L.push(`### Case study ${k+1}: ${F(c.title)}`,'');CSF.slice(1).forEach(([key,lab])=>{if((key==='before'||key==='after')&&!val(c[key]))return;L.push(`- **${lab}:** ${F(c[key])}`)});L.push('')});
+ S.cs.forEach((c,k)=>{L.push(`### Case study ${k+1}: ${F(c.title)}`,'');CSF.slice(1).forEach(([key,lab])=>{if(!CORE.has(key)&&!val(c[key]))return;L.push(`- **${lab}:** ${F(c[key])}`)});L.push('')});
  L.push('## PART 6: About, wild card and proof','',`- **Short bio:** ${F(v.bio)}`,`- **Longer story:** ${val(v.story)||'none'}`,`- **Testimonials:** ${val(v.testimonials)||'none'}`,`- **Wild card items:** ${F(v.wilditems)}`,`- **Certifications and education:** ${F(v.certs)}`,`- **Photo:** ${val(v.photo)||'use a placeholder'}`,'');
  L.push(BUILD,'');
  if(opts.keep){L.push('## PART 8: Iteration prompts','');ITER.forEach(t=>L.push('- '+t));L.push('')}
@@ -309,7 +360,7 @@ function toMd(opts={}){const v=S.v,L=[];
  return L.join('\n')}
 function update(){const md=toMd();
  $('md').innerHTML=esc(md).split('\n').map(l=>/^#{1,3} /.test(l)?`<span class="h">${l}</span>`:l.replace(/\[to fill\]/g,'<span class="e">[to fill]</span>')).join('\n');
- const states=PARTS.map(partState);PARTS.forEach((p,i)=>{$('dot-'+p.id).className='dot '+states[i]});
+ const states=PARTS.map(partState);PARTS.forEach((p,i)=>{$('dot-'+p.id).className='dot '+states[i];$('pm-'+p.id).textContent=p.cs?`${S.cs.filter(c=>CORE_CS.every(k=>val(c[k]))).length} of ${S.cs.length} ready`:`${p.f.filter(f=>val(S.v[f[0]])).length} of ${p.f.length}`});
  $('meter').innerHTML=states.map((s,i)=>`<i class="${s}" title="Part ${i+1}"></i>`).join('');
  const done=states.filter(s=>s==='done').length;$('mini').textContent=`${done} of 6 parts complete`;
  const gaps=(md.match(/\[to fill\]/g)||[]).length;$('words').textContent=gaps?`${gaps} gaps left`:'No gaps left'}
@@ -323,9 +374,9 @@ $('copyBtn').onclick=()=>copy(toMd(),'Brief copied. Paste it into your AI site b
 const dlP=(window.claude&&window.claude.use)?window.claude.use('downloads').catch(()=>null):Promise.resolve(null);
 const today=()=>new Date().toISOString().slice(0,10);
 const slug=()=>(val(S.v.name)||'my').toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'my';
-const nativeSave=(filename,data)=>{try{const blob=data instanceof Blob?data:new Blob([data],{type:'text/markdown;charset=utf-8'});const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Saved in your Downloads. Use Open saved work with the .md file to continue later.');return true}catch(e){toast('The file could not be saved here.');return false}};
+const nativeSave=(filename,data)=>{try{const blob=data instanceof Blob?data:new Blob([data],{type:'text/markdown;charset=utf-8'});const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Saved in your Downloads. This is your backup file. To reload it, open “Where is my work saved?” at the top.');return true}catch(e){toast('The file could not be saved here.');return false}};
 async function offer(filename,data){const d=await dlP;if(!d){nativeSave(filename,data);return}
- try{await d.save({filename,data});toast('Saved in your Downloads. Use Open saved work with the .md file to continue later.')}catch(e){toast(e&&e.code==='declined'?'Download cancelled.':'The file could not be saved here.')}}
+ try{await d.save({filename,data});toast('Saved in your Downloads. This is your backup file. To reload it, open “Where is my work saved?” at the top.')}catch(e){toast(e&&e.code==='declined'?'Download cancelled.':'The file could not be saved here.')}}
 $('mdBtn').onclick=()=>offer(`portfolio-brief-${slug()}-${today()}.md`,toMd({keep:true,data:true}));
 const loadScript=src=>new Promise((res,rej)=>{if(document.querySelector(`script[src="${src}"]`))return res();const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)});
 const latin=s=>s.replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/[–—]/g,'-').replace(/…/g,'...').replace(/[^\x09\x0A\x0D\x20-\x7E\xA0-\xFF]/g,'');
@@ -338,7 +389,7 @@ async function mdToPdf(md){await loadScript('https://cdnjs.cloudflare.com/ajax/l
 $('pdfBtn').onclick=async()=>{let b;try{b=await mdToPdf(toMd({keep:true}))}catch(e){toast('The PDF could not be built here. Export a text file instead.');return}offer(`portfolio-brief-${slug()}-${today()}.pdf`,b)};
 $('restore').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const txt=await f.text();let d=null;
  const m=txt.match(/<!-- vep-data:([A-Za-z0-9+/=]+) -->/);try{d=m?JSON.parse(decodeURIComponent(escape(atob(m[1])))):JSON.parse(txt)}catch(err){}
- if(!d||!d.v||!Array.isArray(d.cs)){toast('This file is not an export from this page.');return}
+ if(!d||!d.v||!Array.isArray(d.cs)){toast('This isn’t a backup file from this page. Use the .md file from Export.');return}
  d.cs=d.cs.slice(0,4).map(c=>Object.assign(blankCS(),c));if(!d.cs.length)d.cs=[blankCS()];S=d;persist();renderForm();update();toast('Your brief is back. Keep going.')});
 let armed=false;$('resetBtn').onclick=()=>{if(!armed){armed=true;$('resetBtn').textContent='Click again to clear all';setTimeout(()=>{armed=false;$('resetBtn').textContent='Clear'},3500);return}
  armed=false;$('resetBtn').textContent='Clear';S=fresh();persist();renderForm();update();toast('Cleared.')};
@@ -357,12 +408,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!m.hidden){set(fals
 </script>
 <button type="button" class="totop primary" id="toTop" hidden aria-label="Back to top">↑ Top</button>
 <script>
-(()=>{const goTo=id=>{const h=document.getElementById(id);if(!h)return;const bar=document.querySelector('.bar');const off=(bar?bar.getBoundingClientRect().height:0)+16;window.scrollTo({top:h.getBoundingClientRect().top+scrollY-off,behavior:'smooth'});h.setAttribute('tabindex','-1');h.focus({preventScroll:true})};
-const esc2=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const items=(window.__PARTS||[]).map((p,i)=>[`fs-${p.id}`,String(i+1),p.title,p.hint]).concat([['pics','+','Add your pictures','Your photo and screenshots go in your AI tool, after the brief.'],['after','+','After the first version','Prompts to improve your site once the AI has built it.'],['tips','+','Tool tips','How to use the brief in Lovable, Figma Make, Claude, ChatGPT and others.']]);
-document.getElementById('toc').innerHTML=items.map(([id,n,ti,d])=>`<li><a href="#${id}" data-go="${id}"><span class="n">${n}</span><span><span class="t">${esc2(ti)}</span><span class="d">${esc2(d)}</span></span></a></li>`).join('');
-document.querySelector('.toc').addEventListener('click',e=>{const a=e.target.closest('a[data-go]');if(!a)return;e.preventDefault();goTo(a.dataset.go)});
-const tt=document.getElementById('toTop');const onS=()=>{tt.hidden=scrollY<700};addEventListener('scroll',onS,{passive:true});onS();
+(()=>{const tt=document.getElementById('toTop');const onS=()=>{tt.hidden=scrollY<700};addEventListener('scroll',onS,{passive:true});onS();
 tt.addEventListener('click',()=>{window.scrollTo({top:0,behavior:'smooth'});const h=document.querySelector('h1');if(h){h.setAttribute('tabindex','-1');h.focus({preventScroll:true})}});})();
 </script>
 
